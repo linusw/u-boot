@@ -23,6 +23,11 @@
 #include <usb.h>
 #include <watchdog.h>
 #include <asm/global_data.h>
+#ifdef CONFIG_ARCH_U8500
+#include <asm/armv7.h>
+#include <asm/barriers.h>
+#include <cpu_func.h>
+#endif
 #include <linux/libfdt_env.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -2163,6 +2168,14 @@ static void efi_exit_caches(void)
 	 * 2.04 is still in use.
 	 */
 	cleanup_before_linux();
+#elif defined(CONFIG_ARCH_U8500)
+	/* The U8500 does not need the full workaround, just the PL310 lockdown */
+	dsb();
+	v7_outer_cache_disable();
+	dsb();
+	flush_dcache_all();
+	dsb();
+	isb();
 #endif
 }
 
